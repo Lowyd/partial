@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M&A Bakeshop - POS Panel</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+
+        .page-wrapper {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background-color: #FFFACD;
+            border-right: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .sidebar .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #DAA520;
+        }
+
+        .sidebar .brand span {
+            font-size: 32px;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar nav a {
+            display: block;
+            padding: 14px 16px;
+            border-radius: 10px;
+            color: #333;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background-color: #FFD700;
+            transform: translateX(2px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            padding: 30px 40px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            grid-column: 1 / -1;
+        }
+
+        .top-bar h1 {
+            margin: 0;
+            font-size: 32px;
+            color: #DAA520;
+        }
+
+        .cart-section {
+            background-color: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            height: fit-content;
+            position: sticky;
+            top: 30px;
+        }
+
+        .cart-section h2 {
+            margin-top: 0;
+            color: #DAA520;
+            font-size: 20px;
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: #FFF8E1;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .cart-item-name {
+            flex: 1;
+        }
+
+        .cart-item-qty {
+            margin: 0 8px;
+            font-weight: bold;
+        }
+
+        .cart-item-price {
+            font-weight: bold;
+            color: #DAA520;
+        }
+
+        .remove-btn {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        .remove-btn:hover {
+            background-color: #ff5252;
+        }
+
+        .cart-total {
+            border-top: 2px solid #FFD700;
+            padding-top: 12px;
+            margin-top: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #DAA520;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #DAA520;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .checkout-btn:hover {
+            background-color: #c49420;
+        }
+
+        .products-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 150px;
+            background-color: #FFF1A8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 14px;
+            margin: 0 0 5px 0;
+            color: #DAA520;
+        }
+
+        .product-description {
+            font-size: 12px;
+            color: #666;
+            margin: 0 0 10px 0;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #DAA520;
+            margin: 0 0 10px 0;
+        }
+
+        .add-to-cart-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #FFD700;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #FFC700;
+        }
+
+        .products-section h3 {
+            font-size: 20px;
+            color: #DAA520;
+            font-weight: bold;
+            margin: 20px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #FFD700;
+        }
+
+        .products-section h3:first-child {
+            margin-top: 0;
+        }
+
+        @media (max-width: 960px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <aside class="sidebar">
+            <div class="brand"><span></span> M&A Owner</div>
+            <nav>
+                <a href="/ownerSidePanel/ownerDashboard.html">Dashboard</a>
+                <a href="/ownerSidePanel/ownerPOS.html"  class="active">POS</a>
+                <a href="/ownerSidePanel/ownerReport.html">Report</a>
+                <a href="/ownerSidePanel/ownerInventory.html">Inventory</a>
+                <a href="/index.html">Logout</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar">
+                <h1>Owner POS Panel</h1>
+                <div class="user-info">Owner M&A Bakeshop</div>
+            </div>
+
+            <div class="products-section">
+                <h3>Bread</h3>
+                <div class="products-grid">
+                    <!-- Product: Whole Wheat Bread -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/monay.jpg" alt="Whole Wheat Bread" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Monay</p>
+                            <p class="product-price">₱5.00</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/starBread.jpeg" alt="Whole Wheat Bread" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Star Bread</p>
+                            <p class="product-price">₱5.00</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/sputnik.jpg" alt="Whole Wheat Bread" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Sputnik</p>
+                            <p class="product-price">₱5.00</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Pastries</h3>
+                <div class="products-grid">
+                    <!-- Product 1 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/croissant.jpg" alt="Chocolate Croissant" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Chocolate Croissant</p>
+                            <p class="product-description">Buttery and flaky</p>
+                            <p class="product-price">₱4.50</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 2 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/muffin.jpg" alt="Blueberry Muffin" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Blueberry Muffin</p>
+                            <p class="product-description">Fresh blueberry</p>
+                            <p class="product-price">₱3.75</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 4 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/donut.jpg" alt="Donut" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Donut</p>
+                            <p class="product-description">Sweet and glazed</p>
+                            <p class="product-price">₱2.50</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 5 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/croissant2.jpg" alt="Plain Croissant" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Plain Croissant</p>
+                            <p class="product-description">Classic favorite</p>
+                            <p class="product-price">₱3.50</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 6 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/bagel.jpg" alt="Bagel" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Bagel</p>
+                            <p class="product-description">With cream cheese</p>
+                            <p class="product-price">₱4.00</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🍰 Desserts</h3>
+                <div class="products-grid">
+                    <!-- Product 7 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/pie.jpg" alt="Apple Pie" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Apple Pie Slice</p>
+                            <p class="product-description">Fresh baked</p>
+                            <p class="product-price">₱4.75</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 8 -->
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="/images/cake.jpg" alt="Chocolate Cake" />
+                        </div>
+                        <div class="product-info">
+                            <p class="product-name">Chocolate Cake</p>
+                            <p class="product-description">Rich and decadent</p>
+                            <p class="product-price">₱5.50</p>
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-section">
+                <h2>Cart</h2>
+                <div class="cart-items">
+                    <div class="cart-item">
+                        <span class="cart-item-name">Chocolate Croissant</span>
+                        <span class="cart-item-qty">x2</span>
+                        <span class="cart-item-price">₱9.00</span>
+                        <button class="remove-btn">Remove</button>
+                    </div>
+                    <div class="cart-item">
+                        <span class="cart-item-name">Blueberry Muffin</span>
+                        <span class="cart-item-qty">x1</span>
+                        <span class="cart-item-price">₱3.75</span>
+                        <button class="remove-btn">Remove</button>
+                    </div>
+                </div>
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span>₱12.75</span>
+                </div>
+                <button class="checkout-btn" onclick="showReceipt()">Checkout</button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div class="receipt-modal" id="receiptModal">
+        <div class="receipt-container">
+            <div class="receipt-header">
+                <h2>M&A Bakeshop</h2>
+                <p>RECEIPT</p>
+                <div class="receipt-datetime">
+                    <div id="receiptDate"></div>
+                    <div id="receiptTime"></div>
+                </div>
+            </div>
+
+            <div class="receipt-items" id="receiptItems">
+                <!-- Items will be populated here -->
+            </div>
+
+            <div class="receipt-total-section">
+                <div class="receipt-total">
+                    <span>TOTAL:</span>
+                    <span id="receiptTotal">₱0.00</span>
+                </div>
+            </div>
+
+            <div class="receipt-footer">
+                <p>Thank you for your purchase!</p>
+                <p>M&A Bakeshop</p>
+                <p>Bakery Store</p>
+            </div>
+
+            <div class="receipt-actions">
+                <button class="receipt-btn receipt-btn-print" onclick="window.print()">Print</button>
+                <button class="receipt-btn receipt-btn-close" onclick="closeReceipt()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showReceipt() {
+            const receiptModal = document.getElementById('receiptModal');
+            const receiptItems = document.getElementById('receiptItems');
+            const receiptTotal = document.getElementById('receiptTotal');
+            const receiptDate = document.getElementById('receiptDate');
+            const receiptTime = document.getElementById('receiptTime');
+
+            // Get current date and time
+            const now = new Date();
+            const date = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            receiptDate.textContent = date;
+            receiptTime.textContent = time;
+
+            // Get cart items from DOM
+            const cartItemsDOM = document.querySelectorAll('.cart-item');
+            let itemsHTML = '';
+            let total = 0;
+
+            cartItemsDOM.forEach(item => {
+                const name = item.querySelector('.cart-item-name').textContent.trim();
+                const qty = item.querySelector('.cart-item-qty').textContent.trim().replace('x', '');
+                const price = item.querySelector('.cart-item-price').textContent.trim().replace('₱', '');
+                
+                itemsHTML += `
+                    <div class="receipt-item">
+                        <span class="receipt-item-name">${name}</span>
+                        <span class="receipt-item-qty">x${qty}</span>
+                        <span class="receipt-item-price">₱${price}</span>
+                    </div>
+                `;
+                total += parseFloat(price);
+            });
+
+            receiptItems.innerHTML = itemsHTML;
+            receiptTotal.textContent = '₱' + total.toFixed(2);
+
+            // Show modal
+            receiptModal.classList.add('show');
+        }
+
+        function closeReceipt() {
+            const receiptModal = document.getElementById('receiptModal');
+            receiptModal.classList.remove('show');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const receiptModal = document.getElementById('receiptModal');
+            if (event.target == receiptModal) {
+                receiptModal.classList.remove('show');
+            }
+        }
+    </script>
